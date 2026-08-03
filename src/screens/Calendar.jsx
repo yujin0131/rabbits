@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useStore } from '../lib/store.jsx'
 import { AppHeader } from '../components/AppHeader.jsx'
 import { Sheet } from '../components/Sheet.jsx'
@@ -16,6 +16,13 @@ export default function Calendar() {
   const [selected, setSelected] = useState(today)
   const [hidden, setHidden] = useState(() => new Set())
   const [editing, setEditing] = useState(null)
+  const [viewing, setViewing] = useState(null)
+  const detailRef = useRef(null)
+
+  const selectDay = (key) => {
+    setSelected(key)
+    detailRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
 
   const shown = (id) => !hidden.has(id)
   const toggle = (id) =>
@@ -84,7 +91,7 @@ export default function Calendar() {
                       key={c.key}
                       className={cls.join(' ')}
                       style={{ gridColumn: ci + 1, gridRow: '1 / -1' }}
-                      onClick={() => setSelected(c.key)}
+                      onClick={() => selectDay(c.key)}
                     >
                       <span className="d">{c.day}</span>
                       {overflow[ci] > 0 && <span className="more-ev">+{overflow[ci]}</span>}
@@ -94,17 +101,20 @@ export default function Calendar() {
                 {segments.map((seg) => {
                   const color = memberColor(profiles, eventMembers(seg.event)[0])
                   const timed = !!seg.event.time
+                  const outOfMonth = week
+                    .slice(seg.start, seg.start + seg.span)
+                    .every((c) => !c.inMonth)
                   return (
                     <button
                       type="button"
                       key={seg.event.id}
-                      className={`ev-bar${timed ? ' timed' : ''}${seg.continuesLeft ? ' cl' : ''}${seg.continuesRight ? ' cr' : ''}`}
+                      className={`ev-bar${timed ? ' timed' : ''}${seg.continuesLeft ? ' cl' : ''}${seg.continuesRight ? ' cr' : ''}${outOfMonth ? ' mut' : ''}`}
                       style={{
                         gridColumn: `${seg.start + 1} / span ${seg.span}`,
                         gridRow: seg.lane + 2,
                         ...(timed ? null : { background: color }),
                       }}
-                      onClick={() => setEditing(seg.event)}
+                      onClick={() => setViewing(seg.event)}
                     >
                       {timed && <i className="ev-dot" style={{ background: color }} />}
                       <span className="ev-t">{seg.event.title}</span>
@@ -117,7 +127,7 @@ export default function Calendar() {
         </div>
       </div>
 
-      <div className="card pad">
+      <div className="card pad" ref={detailRef} style={{ scrollMarginTop: 12 }}>
         <div className="card-h">
           <span className="t">{longLabel(selected)}</span>
           <button className="more" onClick={() => setEditing('new')}>추가 <IconPlus /></button>
@@ -128,7 +138,7 @@ export default function Calendar() {
           <div className="sched">
             {dayEvents.map((e) => (
               <div key={e.id} className="sched-item">
-                <button className="sched-main" onClick={() => setEditing(e)}>
+                <button className="sched-main" onClick={() => setViewing(e)}>
                   <span className="tick" style={{ background: memberColor(profiles, eventMembers(e)[0]) }} />
                   <span className="body">
                     <span className="ttl">{e.title}</span>
@@ -147,6 +157,18 @@ export default function Calendar() {
         )}
       </div>
 
+      {viewing && (
+        <EventDetail
+          profiles={profiles}
+          event={viewing}
+          onEdit={() => { setEditing(viewing); setViewing(null) }}
+          onDelete={() => {
+            if (window.confirm('이 일정을 삭제할까요?')) { removeEvent(viewing.id); setViewing(null) }
+          }}
+          onClose={() => setViewing(null)}
+        />
+      )}
+
       {editing && (
         <EventEditor
           profiles={profiles}
@@ -162,6 +184,32 @@ export default function Calendar() {
         />
       )}
     </div>
+  )
+}
+
+function EventDetail({ profiles, event, onEdit, onDelete, onClose }) {
+  const members = eventMembers(event)
+  const range = shortRange(event.date, event.endDate)
+  return (
+    <Sheet title={event.title} onClose={onClose}>
+      <div className="ev-detail">
+        <div className="ev-d-row">
+          <span className="ev-d-tick" style={{ background: memberColor(profiles, members[0]) }} />
+          <div className="ev-d-lines">
+            <div className="ev-d-main">{longLabel(event.date)}{range ? ` – ${longLabel(event.endDate)}` : ''}</div>
+            <div className="ev-d-sub">{event.time ? formatTime(event.time) : '하루종일'}</div>
+          </div>
+        </div>
+        {event.place && (
+          <div className="ev-d-item"><span className="ev-d-k">장소</span><span className="ev-d-v">{event.place}</span></div>
+        )}
+        <div className="ev-d-item"><span className="ev-d-k">참여</span><span className="ev-d-v">{memberNames(profiles, members)}</span></div>
+      </div>
+      <div className="ev-d-actions">
+        <button className="btn-outline danger" onClick={onDelete}>삭제</button>
+        <button className="btn-primary" onClick={onEdit}>수정하기</button>
+      </div>
+    </Sheet>
   )
 }
 

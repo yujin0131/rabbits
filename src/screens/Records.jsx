@@ -1,26 +1,20 @@
-import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../lib/store.jsx'
-import { Avatar } from '../components/Avatar.jsx'
-import { PostCard, Compose } from '../components/Post.jsx'
-import { IconPlus, IconExit } from '../components/Icons.jsx'
+import { Avatar, avatarBg } from '../components/Avatar.jsx'
+import { IconExit, IconChevron } from '../components/Icons.jsx'
 
 export default function Records() {
   const navigate = useNavigate()
-  const { profiles, photos, currentId, selectProfile, toggleLike, addComment, removeComment, removePhoto, uploadPhoto, addPost } = useStore()
+  const { profiles, health, currentId, selectProfile } = useStore()
   const me = profiles.find((p) => p.id === currentId) || profiles[0]
-  const mine = photos.filter((p) => p.by === me?.id)
-  const [composing, setComposing] = useState(false)
+  const myRecords = (health?.records || []).filter((r) => r.profileId === me?.id)
   const exit = () => { selectProfile(null); navigate('/') }
 
   return (
     <div className="feed-scroll">
       <div className="feed-top">
         <span className="feed-heading">내 프로필</span>
-        <div className="head-actions">
-          <button className="feed-new sm" onClick={() => setComposing(true)} aria-label="새 게시글"><IconPlus /></button>
-          <button className="head-exit" onClick={exit} aria-label="프로필 전환"><IconExit /></button>
-        </div>
+        <button className="head-exit" onClick={exit} aria-label="프로필 전환"><IconExit /></button>
       </div>
 
       <div className="prof-head">
@@ -29,39 +23,29 @@ export default function Records() {
         </span>
         <div className="prof-meta">
           <div className="prof-name">{me?.name}</div>
-          <div className="prof-stat">게시글 {mine.length}</div>
+          <div className="prof-stat">건강 기록 {myRecords.length}회</div>
         </div>
         <button className="prof-edit" onClick={() => me && navigate(`/profile/${me.id}`)}>프로필 편집</button>
       </div>
 
-      {mine.length === 0 ? (
-        <div className="empty" style={{ padding: '48px 24px' }}>아직 올린 게시글이 없어요.<br />오른쪽 위 + 로 첫 글을 남겨보세요.</div>
-      ) : (
-        <div className="feed-list">
-          {mine.map((p) => (
-            <PostCard
-              key={p.id}
-              post={p}
-              profiles={profiles}
-              currentId={currentId}
-              onLike={(id) => toggleLike(id, currentId)}
-              onComment={(id, t) => addComment(id, currentId, t)}
-              onRemoveComment={removeComment}
-              onDelete={(id) => { if (window.confirm('이 게시글을 삭제할까요?')) removePhoto(id) }}
-            />
-          ))}
+      <div className="card pad" style={{ marginTop: 8 }}>
+        <div className="nas-list">
+          <button className="nas-row" onClick={() => navigate('/health')}>
+            <span className="nas-body">
+              <span className="nas-name">내 건강 기록</span>
+              <span className="nas-sub">검진 수치와 추이 그래프 보기</span>
+            </span>
+            <IconChevron />
+          </button>
+          <button className="nas-row" onClick={() => navigate('/nas')}>
+            <span className="nas-body">
+              <span className="nas-name">NAS 폴더</span>
+              <span className="nas-sub">가족 저장소 열기</span>
+            </span>
+            <IconChevron />
+          </button>
         </div>
-      )}
-
-      {composing && (
-        <Compose
-          profiles={profiles}
-          currentId={currentId}
-          onClose={() => setComposing(false)}
-          onSubmitText={(caption, by) => addPost(caption, by)}
-          onSubmitPhoto={(file, caption, by) => uploadPhoto(file, caption, by)}
-        />
-      )}
+      </div>
     </div>
   )
 }

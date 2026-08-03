@@ -1,6 +1,10 @@
 node_modules
 dist
+# 실제 가족 데이터(PII). 런타임엔 볼륨으로 마운트되므로 이미지에 넣지 않는다.
+data
 server/data
+scripts
 .git
 .claude
 *.log
+*.zip

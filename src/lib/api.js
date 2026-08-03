@@ -13,14 +13,6 @@ export const api = {
       body: JSON.stringify({ type, payload }),
     }).then(toJson),
 
-  uploadPhoto: (file, caption, by) => {
-    const form = new FormData()
-    if (by) form.append('by', by)
-    form.append('caption', caption ?? '')
-    form.append('photo', file)
-    return fetch('/api/photos', { method: 'POST', body: form }).then(toJson)
-  },
-
   uploadImage: (file, folder) => {
     const form = new FormData()
     if (folder) form.append('folder', folder)

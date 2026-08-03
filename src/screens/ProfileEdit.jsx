@@ -22,6 +22,7 @@ export default function ProfileEdit() {
   const [bg, setBg] = useState(existing?.bg ?? '#FCE4EA')
   const [photo, setPhoto] = useState(existing?.photo ?? null)
   const [folder, setFolder] = useState(existing?.folder ?? '')
+  const [nasAccount, setNasAccount] = useState(existing?.nasAccount ?? '')
   const [uploading, setUploading] = useState(false)
 
   const [pin, setPin] = useState(existing?.pin ?? null)
@@ -57,7 +58,7 @@ export default function ProfileEdit() {
   }
 
   const save = () => {
-    const data = { name: name.trim() || '가족', character, bg, photo, folder: folder.trim(), pin }
+    const data = { name: name.trim() || '가족', character, bg, photo, folder: folder.trim(), nasAccount: nasAccount.trim(), pin }
     if (existing) updateProfile(existing.id, data)
     else addProfile(data)
     navigate('/')
@@ -161,6 +162,12 @@ export default function ProfileEdit() {
           <input value={folder} onChange={(e) => setFolder(e.target.value)} placeholder="예: 딸랑구 (기록 사진이 저장될 폴더)" maxLength={40} />
         </div>
         <div className="fld-hint">기록 탭에서 이 프로필로 올린 사진이 NAS의 이 폴더에 모입니다.</div>
+
+        <div className="fld-label">NAS 로그인 계정</div>
+        <div className="field">
+          <input value={nasAccount} onChange={(e) => setNasAccount(e.target.value)} placeholder="예: lee_yjin (시놀로지 로그인 아이디)" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={40} />
+        </div>
+        <div className="fld-hint">NAS 화면에서 이 프로필을 열 때 이 계정으로 자동 로그인하고, 비밀번호만 입력받아요. (비밀번호는 저장하지 않습니다)</div>
 
         {existing && (
           <button className="btn-danger" onClick={remove}>

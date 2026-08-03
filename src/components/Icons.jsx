@@ -33,8 +33,14 @@ export const IconUpload = (p) => (
 export const IconTrash = (p) => (
   <svg width="16" height="16" viewBox="0 0 24 24" {...S} {...p}><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13" /></svg>
 )
+export const IconPencil = (p) => (
+  <svg width="16" height="16" viewBox="0 0 24 24" {...S} {...p}><path d="M4 20h4L20 8l-4-4L4 16v4ZM14.5 5.5l4 4" /></svg>
+)
 export const IconPhoto = (p) => (
   <svg width="22" height="22" viewBox="0 0 24 24" {...S} {...p}><rect x="3" y="4.5" width="18" height="15" rx="2.5" /><circle cx="8.5" cy="9.5" r="1.6" /><path d="M4 17l4.5-4.5 3.5 3.5 3-3L20 16.5" /></svg>
+)
+export const IconFolder = (p) => (
+  <svg width="22" height="22" viewBox="0 0 24 24" {...S} {...p}><path d="M3 7a2 2 0 0 1 2-2h4l2 2.2h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" /></svg>
 )
 export const IconYoutube = (p) => (
   <svg width="16" height="16" viewBox="0 0 24 24" {...p}><path d="M21.6 7.2a2.7 2.7 0 0 0-1.9-1.9C18 4.8 12 4.8 12 4.8s-6 0-7.7.5A2.7 2.7 0 0 0 2.4 7.2 28 28 0 0 0 2 12a28 28 0 0 0 .4 4.8 2.7 2.7 0 0 0 1.9 1.9c1.7.5 7.7.5 7.7.5s6 0 7.7-.5a2.7 2.7 0 0 0 1.9-1.9A28 28 0 0 0 22 12a28 28 0 0 0-.4-4.8Z" fill="currentColor" /><path d="M10 15.2 15 12l-5-3.2z" fill="var(--surface)" /></svg>
@@ -45,8 +51,14 @@ export const IconPlay = (p) => (
 export const IconHeart = ({ filled, ...p }) => (
   <svg width="24" height="24" viewBox="0 0 24 24" fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" {...p}><path d="M12 20s-7-4.5-9.2-9C1.4 8 2.8 5 5.8 5c2 0 3.2 1.3 4.2 2.6C11 6.3 12.2 5 14.2 5c3 0 4.4 3 3 6-2.2 4.5-9.2 9-9.2 9Z" /></svg>
 )
+export const IconHealth = (p) => (
+  <svg width="22" height="22" viewBox="0 0 24 24" {...S} {...p}><path d="M3 12h4l2-5 3 10 2.5-7 1.5 2H21" /></svg>
+)
 export const IconExit = (p) => (
   <svg width="20" height="20" viewBox="0 0 24 24" {...S} {...p}><path d="M14 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3" /><path d="M10 12H3M6 8l-3 4 3 4" /></svg>
+)
+export const IconClose = (p) => (
+  <svg width="20" height="20" viewBox="0 0 24 24" {...S} strokeWidth="2" {...p}><path d="M6 6l12 12M18 6L6 18" /></svg>
 )
 export const IconLock = (p) => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" {...p}>

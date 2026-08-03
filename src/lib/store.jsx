@@ -1,16 +1,16 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { api } from './api.js'
-import { todayKey } from './date.js'
 
 const CURRENT_KEY = 'rabbit.currentId'
 const tmpId = () => 'tmp_' + Math.random().toString(36).slice(2, 8)
-const pickData = (d) => ({ profiles: d.profiles, events: d.events, shopping: d.shopping, meals: d.meals, photos: d.photos || [], rev: d.rev })
+const emptyHealth = { metrics: [], records: [] }
+const pickData = (d) => ({ profiles: d.profiles, events: d.events, shopping: d.shopping, meals: d.meals, health: d.health || emptyHealth, rev: d.rev })
 
 const StoreContext = createContext(null)
 
 export function StoreProvider({ children }) {
   const [state, setState] = useState({
-    profiles: [], events: [], shopping: [], meals: [], photos: [], rev: 0,
+    profiles: [], events: [], shopping: [], meals: [], health: emptyHealth, rev: 0,
     currentId: localStorage.getItem(CURRENT_KEY) || null,
     loaded: false, offline: false,
   })
@@ -81,33 +81,39 @@ export function StoreProvider({ children }) {
         return { meals: dish && dish.trim() ? [...rest, { id: tmpId(), date, slot, dish: dish.trim(), by }] : rest }
       }),
 
-    uploadPhoto: async (file, caption, by) => {
-      const data = await api.uploadPhoto(file, caption, by)
-      setState((s) => ({ ...s, ...pickData(data), offline: false }))
-    },
-    removePhoto: (id) => send('removePhoto', { id }, (s) => ({ photos: s.photos.filter((p) => p.id !== id) })),
+    addHealthRecord: (record) =>
+      send('addHealthRecord', { record }, (s) => ({
+        health: { ...s.health, records: [...s.health.records, { id: tmpId(), ...record }] },
+      })),
+    updateHealthRecord: (id, patch) =>
+      send('updateHealthRecord', { id, patch }, (s) => ({
+        health: { ...s.health, records: s.health.records.map((r) => (r.id === id ? { ...r, ...patch } : r)) },
+      })),
+    removeHealthRecord: (id) =>
+      send('removeHealthRecord', { id }, (s) => ({
+        health: { ...s.health, records: s.health.records.filter((r) => r.id !== id) },
+      })),
 
-    addPost: (caption, by) =>
-      send('addPost', { post: { caption, by } }, (s) => ({
-        photos: [{ id: tmpId(), by, caption: caption.trim(), file: null, date: todayKey(), likes: [], comments: [] }, ...s.photos],
+    addMetric: (metric, trackFor) =>
+      send('addMetric', { metric, trackFor }, (s) => {
+        const id = tmpId()
+        const metrics = [...s.health.metrics, { id, type: 'num', ...metric }]
+        const tracked = trackFor
+          ? { ...s.health.tracked, [trackFor]: [...(s.health.tracked?.[trackFor] || []), id] }
+          : s.health.tracked
+        return { health: { ...s.health, metrics, tracked } }
+      }),
+    setTracked: (profileId, ids) =>
+      send('setTracked', { profileId, ids }, (s) => ({
+        health: { ...s.health, tracked: { ...s.health.tracked, [profileId]: [...ids] } },
       })),
-    toggleLike: (id, by) =>
-      send('toggleLike', { id, by }, (s) => ({
-        photos: s.photos.map((p) => {
-          if (p.id !== id) return p
-          const likes = p.likes || []
-          return { ...p, likes: likes.includes(by) ? likes.filter((x) => x !== by) : [...likes, by] }
-        }),
+    updateMetric: (id, patch) =>
+      send('updateMetric', { id, patch }, (s) => ({
+        health: { ...s.health, metrics: s.health.metrics.map((m) => (m.id === id ? { ...m, ...patch } : m)) },
       })),
-    addComment: (id, by, text) =>
-      send('addComment', { id, by, text }, (s) => ({
-        photos: s.photos.map((p) =>
-          p.id === id ? { ...p, comments: [...(p.comments || []), { id: tmpId(), by, text: text.trim(), date: todayKey() }] } : p,
-        ),
-      })),
-    removeComment: (id, commentId) =>
-      send('removeComment', { id, commentId }, (s) => ({
-        photos: s.photos.map((p) => (p.id === id ? { ...p, comments: (p.comments || []).filter((c) => c.id !== commentId) } : p)),
+    removeMetric: (id) =>
+      send('removeMetric', { id }, (s) => ({
+        health: { ...s.health, metrics: s.health.metrics.filter((m) => m.id !== id) },
       })),
   }
 

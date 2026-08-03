@@ -4,7 +4,6 @@ import { store } from './store.js'
 import { upload } from './upload.js'
 import { PHOTOS_DIR } from './config.js'
 import { ApiError } from './errors.js'
-import { newId, today } from './util.js'
 
 export const api = Router()
 
@@ -20,19 +19,7 @@ api.post('/action', (req, res) => {
   res.json(store.apply(type, payload))
 })
 
-api.post('/photos', upload.single('photo'), (req, res) => {
-  if (!req.file) throw new ApiError(400, 'Image file is required')
-  res.json(store.addPhoto({
-    id: newId(),
-    file: relPath(req.file),
-    caption: (req.body.caption ?? '').trim(),
-    by: req.body.by || null,
-    date: today(),
-    likes: [],
-    comments: [],
-  }))
-})
-
+// 프로필 아바타 등 이미지 업로드 (파일만 저장하고 URL 반환)
 api.post('/upload', upload.single('image'), (req, res) => {
   if (!req.file) throw new ApiError(400, 'Image file is required')
   res.json({ url: `/uploads/${relPath(req.file)}` })

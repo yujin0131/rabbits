@@ -8,3 +8,9 @@ scratch-*/
 .env
 .env.local
 .claude/
+
+# 로컬 전용 운영 스크립트 (PII 포함 가능 — 커밋/배포 금지)
+scripts/
+
+# 배포용 압축 파일
+*.zip

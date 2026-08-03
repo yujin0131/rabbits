@@ -15,10 +15,10 @@ export function AppHeader({ date, title }) {
         <h1>{title}</h1>
       </div>
       <div className="head-actions">
-        <button className="head-exit" onClick={exit} aria-label="프로필 전환"><IconExit /></button>
         <button className="who-btn" onClick={() => navigate('/records')} aria-label="내 프로필">
           <span className="who" style={{ background: avatarBg(me) }}><Avatar profile={me} /></span>
         </button>
+        <button className="head-exit" onClick={exit} aria-label="프로필 전환"><IconExit /></button>
       </div>
     </header>
   )

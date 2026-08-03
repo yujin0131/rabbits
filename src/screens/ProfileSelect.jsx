@@ -12,7 +12,7 @@ export default function ProfileSelect() {
   const [unlocking, setUnlocking] = useState(null)
   const [error, setError] = useState('')
 
-  const enter = (id) => { selectProfile(id); navigate('/home') }
+  const enter = (id) => { selectProfile(id); navigate('/calendar') }
 
   const pick = (p) => {
     if (p.pin) { setUnlocking(p); setError('') }

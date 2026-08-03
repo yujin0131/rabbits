@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { IconClose } from './Icons.jsx'
 
 export function Sheet({ title, onClose, children }) {
   useEffect(() => {
@@ -11,6 +12,7 @@ export function Sheet({ title, onClose, children }) {
     <div className="sheet-back" onClick={onClose}>
       <div className="sheet" onClick={(e) => e.stopPropagation()}>
         <div className="grip" />
+        <button className="sheet-close" onClick={onClose} aria-label="닫기"><IconClose /></button>
         {title && <h3>{title}</h3>}
         {children}
       </div>

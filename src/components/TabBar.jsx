@@ -1,10 +1,10 @@
 import { NavLink } from 'react-router-dom'
-import { IconPhoto, IconCalendar, IconCart, IconMeal, IconUser } from './Icons.jsx'
+import { IconHealth, IconCalendar, IconFolder, IconMeal, IconUser } from './Icons.jsx'
 
 const TABS = [
-  { to: '/home', label: '스토리', Icon: IconPhoto },
+  { to: '/health', label: '건강', Icon: IconHealth },
+  { to: '/nas', label: 'NAS', Icon: IconFolder },
   { to: '/calendar', label: '캘린더', Icon: IconCalendar },
-  { to: '/shopping', label: '장보기', Icon: IconCart },
   { to: '/meals', label: '식사', Icon: IconMeal },
   { to: '/records', label: '내 프로필', Icon: IconUser },
 ]
